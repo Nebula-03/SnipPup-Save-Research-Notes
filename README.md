@@ -1,29 +1,134 @@
-# Research Helper Pup
+<div align="center">
+  <img src="icons/pup-toolbar-v2-128.png" alt="Research Helper Pup icon" width="96" />
 
-A draggable Chrome companion for saving useful passages as local research notes.
+  <h1>Research Helper Pup</h1>
 
-## How to save a note
+  <p>A friendly, draggable Chrome companion for saving webpage passages as local research notes.</p>
 
-1. Select the text you want to keep on a webpage.
-2. Press **Ctrl+Shift+Y** (on Mac, **Command+Shift+Y**).
-3. Open the pup menu (**⋯ → See notes**) to find, search, copy, or delete your notes.
+  <p>
+    <a href="https://chromewebstore.google.com/detail/naeemicfiiojdbkolicmphhbkipkcakj?utm_source=item-share-cb"><strong>Install from Chrome Web Store</strong></a>
+    ·
+    <a href="#how-it-works">How It Works</a>
+    ·
+    <a href="#privacy--permissions">Privacy</a>
+    ·
+    <a href="#local-development">Local Development</a>
+  </p>
+</div>
 
-Notes are saved in this Chrome profile on your device, with the page title, web address, and save time. To also keep a readable `.txt` copy on your computer, open **See notes → Connect a local .txt file**. When connected and permitted by Chrome, the file is updated when notes are saved or deleted. Chrome may ask you to reconnect the file later.
+---
 
-The shortcut can be changed at `chrome://extensions/shortcuts`. Chrome-restricted pages, such as its own settings pages, cannot be captured.
+## Overview
 
-## The pup
+**Research Helper Pup** (Manifest V3, v0.2.0) places a small animated pup on your webpages so you can quickly capture highlighted passages with their source title, URL, and timestamp—all stored locally in your Chrome profile, with optional syncing to a `.txt` file on your device.
 
-- The pup appears automatically on webpages and can be dragged.
-- On first use, it greets you and shows the three steps above. Choose **Start saving notes** to enable saving, or **Not now** to decide later from **⋯ → Enable note saving**.
-- When a note saves, the pup woofs and celebrates. Use **Mute pup** to silence the woof and stop tail wagging; unmuting restores both. This setting is saved in your Chrome profile.
+- **Chrome Web Store:** [Research Helper Pup](https://chromewebstore.google.com/detail/naeemicfiiojdbkolicmphhbkipkcakj?utm_source=item-share-cb)
+- **Privacy Policy:** [PRIVACY.md](https://github.com/Nebula-03/research-helper-pup-support/blob/main/PRIVACY.md)
+- **Support & Bug Reports:** [GitHub Issues](https://github.com/Nebula-03/research-helper-pup-support/issues) *(issues are public—please do not include private notes or personal information)*
 
-## Privacy
+---
 
-The extension does not check links. It only captures selected text, the page title, web address, and save time when you use the shortcut. Notes are stored in Chrome on your device and are not sent to the developer or an external service. If you connect a `.txt` file, notes are also written to the file you chose. The pup appears across websites, so Chrome asks for broad site access.
+## Features
 
-See the [privacy policy](https://github.com/Nebula-03/research-helper-pup-support/blob/main/PRIVACY.md) for details and [PRE-PUBLISH.md](PRE-PUBLISH.md) for the release checklist. For help, [open an issue in the support repo](https://github.com/Nebula-03/research-helper-pup-support/issues); issues are public, so do not include private notes or personal information.
+- **One-Shortcut Capture:** Highlight text on any webpage and press `Ctrl+Shift+Y` (`Command+Shift+Y` on Mac) to save it along with the page title, URL, and timestamp.
+- **Built-in Notebook:** Open **⋯ → See notes** on the pup to search across notes and sources, copy saved passages, open original source links, or delete entries.
+- **Optional Local `.txt` Sync:** From the notebook, choose **Connect a local .txt file** to mirror your notebook to a readable text file on your computer (via the File System Access API), with reconnect and unlink controls.
+- **Interactive Companion:**
+  - Appears automatically on webpages and can be dragged anywhere on the screen.
+  - Reacts with a happy animation and woof when you hover to pet it, greets you on first use, and confirms saved notes with a sound and `Saved in notes 🐾` indicator.
+  - **Mute pup** / **Unmute pup** in the `⋯` menu silences sounds and pauses tail wagging (saved in your Chrome profile).
+- **Opt-In Consent Gate:** On first visit, the pup explains how saving works and lets you choose **Start saving notes** or **Not now** (re-enable anytime via **⋯ → Enable note saving**).
 
-## Build and load
+---
 
-Install the listed development dependencies, run `npm run build`, then load the generated `dist` folder as an unpacked extension from `chrome://extensions` with Developer mode enabled.
+## How It Works
+
+1. **Install** the extension from the [Chrome Web Store](https://chromewebstore.google.com/detail/naeemicfiiojdbkolicmphhbkipkcakj?utm_source=item-share-cb) (or build from source below).
+2. **Enable note saving** on the welcome prompt by clicking **Start saving notes**.
+3. **Select text** on a webpage and press **`Ctrl+Shift+Y`** (Mac: **`Command+Shift+Y`**).
+4. **View & manage notes** by clicking **`⋯` → `See notes`** next to the pup.
+
+> **Tips:**
+> - You can customize the keyboard shortcut at `chrome://extensions/shortcuts`.
+> - Chrome-restricted pages (such as `chrome://*` settings pages and the Chrome Web Store) cannot be captured by extensions.
+> - If you link a local `.txt` file, Chrome may occasionally require you to click **Reconnect and update** in the file settings tab (`notes/index.html`) after restarting the browser. Your Chrome notebook remains saved regardless.
+
+---
+
+## Privacy & Permissions
+
+- **Local-First Storage:** Notes and preferences (`researchHelperNotes`, consent choice, and mute setting) are stored in `chrome.storage.local` inside your Chrome profile and are never sent to the developer or any external server.
+- **No Link Checking or Tracking:** The extension does not inspect links or collect browsing history. It only reads your selected text, page title, page URL, and current timestamp when you trigger the save shortcut.
+- **Why `<all_urls>` is requested:** Broad site access allows the pup to appear automatically on webpages and capture your selected passage when you press the shortcut.
+- **Why `storage` is requested:** Saves your local notebook, consent choice, and mute preference. If you optionally connect a `.txt` file, the file handle is stored locally in IndexedDB and written only when you save or delete notes.
+
+---
+
+## Local Development
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) (with `npm`)
+- Google Chrome (or a Chromium-based browser supporting Manifest V3)
+
+### Setup & Build
+
+```bash
+git clone https://github.com/Nebula-03/research-helper-pup.git
+cd research-helper-pup
+npm install
+npm run build
+```
+
+### Available Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run build` | Bundles TypeScript and copies assets into `dist/` (with source maps) |
+| `npm run build:release` | Production build into `dist/` without source maps |
+| `npm run watch` | Rebuilds `dist/` automatically on file changes |
+| `npm run typecheck` | Runs `tsc --noEmit` to verify TypeScript types |
+
+### Load Unpacked in Chrome
+
+1. Open `chrome://extensions` in Chrome.
+2. Enable **Developer mode** (top right).
+3. Click **Load unpacked** and select the generated `dist/` folder.
+
+> See [PRE-PUBLISH.md](PRE-PUBLISH.md) for the release checklist and packaging notes.
+
+---
+
+## Project Structure
+
+```text
+research-helper-pup/
+├── icons/                   # Extension icons (16, 48, 128px PNGs & source SVG)
+├── src/
+│   ├── assets/              # Audio clips for greeting, petting, and note-saved feedback
+│   ├── content/
+│   │   ├── puppy.ts         # Draggable pup UI, consent modal, notebook & capture handler
+│   │   └── puppy.css        # Pup, menu, notebook & animation styles
+│   ├── notes/
+│   │   ├── index.html       # Local .txt file connection settings page
+│   │   ├── index.ts         # File System Access API picker, reconnect & unlink logic
+│   │   └── notes.css        # Settings page styling
+│   ├── shared/
+│   │   ├── messages.ts      # Typed runtime message contracts & ResearchNote interface
+│   │   └── notes-file.ts    # IndexedDB handle storage & .txt formatting/writing
+│   └── background.ts        # Service worker: storage CRUD, shortcut command & file sync
+├── store-assets/            # Chrome Web Store promotional & screenshot assets
+├── build.mjs                # esbuild bundler & static asset copier
+├── manifest.json            # Chrome Extension Manifest V3 configuration
+├── package.json
+├── tsconfig.json
+├── PRE-PUBLISH.md           # Pre-release & verification checklist
+├── SOUND-CREDITS.md         # Audio asset attributions and licenses
+└── STORE-LISTING.md         # Chrome Web Store listing draft
+```
+
+---
+
+## Credits
+
+Audio asset licenses and attributions are documented in [SOUND-CREDITS.md](SOUND-CREDITS.md).
