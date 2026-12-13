@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="icons/pup-toolbar-v2-128.png" alt="Research Helper Pup icon" width="96" />
+  <img src="icons/pup-toolbar-v2-128.png" alt="SnipPup icon" width="96" />
 
-  <h1>Research Helper Pup</h1>
+  <h1>SnipPup — Save Research Notes</h1>
 
   <p>A friendly, draggable Chrome companion for saving webpage passages as local research notes.</p>
 
@@ -20,9 +20,9 @@
 
 ## Overview
 
-**Research Helper Pup** (Manifest V3, v0.2.0) places a small animated pup on your webpages so you can quickly capture highlighted passages with their source title, URL, and timestamp—all stored locally in your Chrome profile, with optional syncing to a `.txt` file on your device.
+**SnipPup — Save Research Notes** (Manifest V3, v0.2.0) places a small animated pup on your webpages so you can quickly capture highlighted passages with their source title, URL, and timestamp—all stored locally in your Chrome profile, with optional syncing to a `.txt` file on your device.
 
-- **Chrome Web Store:** [Research Helper Pup](https://chromewebstore.google.com/detail/naeemicfiiojdbkolicmphhbkipkcakj?utm_source=item-share-cb)
+- **Chrome Web Store:** [SnipPup — Save Research Notes](https://chromewebstore.google.com/detail/naeemicfiiojdbkolicmphhbkipkcakj?utm_source=item-share-cb)
 - **Privacy Policy:** [PRIVACY.md](https://github.com/Nebula-03/research-helper-pup-support/blob/main/PRIVACY.md)
 - **Support & Bug Reports:** [GitHub Issues](https://github.com/Nebula-03/research-helper-pup-support/issues) *(issues are public—please do not include private notes or personal information)*
 
