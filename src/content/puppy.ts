@@ -9,6 +9,7 @@ import type {
 
 // ── Constants ────────────────────────────────────────────────────────────────
 const CONSENT_STORAGE_KEY = "researchHelperNotesConsentVersion";
+const GUIDE_COMPLETED_STORAGE_KEY = "researchHelperFirstSaveGuideCompleted";
 const SOUND_MUTED_STORAGE_KEY = "researchHelperPupSoundsMuted";
 const CONSENT_VERSION = 2;
 const CONSENT_DECLINED = "declined";
@@ -250,6 +251,7 @@ const PUPPY_TEMPLATE = `
   <div id="sus-pup-options-menu" class="sus-pup-popup" role="menu" hidden>
     <button id="sus-pup-enable-notes" type="button" role="menuitem" hidden>Enable note saving</button>
     <button id="sus-pup-see-notes" type="button" role="menuitem">See notes</button>
+    <button id="sus-pup-replay-guide" type="button" role="menuitem">Show quick guide</button>
     <button id="sus-pup-toggle-sound" type="button" role="menuitemcheckbox" aria-checked="false">
       <svg class="sus-pup-sound-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm-7-4a7 7 0 0 0 14 0m-7 7v3m-4 0h8" />
@@ -270,6 +272,15 @@ const PUPPY_TEMPLATE = `
     <label id="sus-pup-notes-search-label" for="sus-pup-notes-search" hidden>Find a note</label>
     <input id="sus-pup-notes-search" type="search" placeholder="Search notes or sources" autocomplete="off" hidden>
     <div id="sus-pup-notes-content" aria-live="polite"></div>
+  </section>
+  <section id="sus-pup-first-save-guide" class="sus-pup-popup" aria-label="First save guide" role="region" aria-live="polite" hidden>
+    <p id="sus-pup-guide-step" class="sus-pup-guide-step"></p>
+    <p id="sus-pup-guide-message"></p>
+    <p id="sus-pup-guide-error" role="status" hidden></p>
+    <div class="sus-pup-guide-actions">
+      <button id="sus-pup-guide-skip" type="button">Skip guide</button>
+      <button id="sus-pup-guide-action" type="button" hidden></button>
+    </div>
   </section>
   <div id="sus-pup-consent-overlay" role="dialog" aria-modal="true" aria-labelledby="sus-pup-consent-title" hidden>
     <section id="sus-pup-consent-card">
@@ -313,6 +324,8 @@ let soundPreferenceLoaded = false;
 let welcomeSoundPending = false;
 let welcomeGreetingShown = false;
 let savedStatusTimeout: ReturnType<typeof setTimeout> | null = null;
+let guideStep: 0 | 1 | 2 | 3 = 0;
+let guideSelectedText = "";
 
 // ── DOM refs ─────────────────────────────────────────────────────────────────
 let container: HTMLElement;
@@ -334,6 +347,13 @@ let closeNotesButton: HTMLButtonElement;
 let notesContent: HTMLElement;
 let notesStatus: HTMLElement;
 let notesSearchInput: HTMLInputElement;
+let replayGuideButton: HTMLButtonElement;
+let firstSaveGuide: HTMLElement;
+let guideStepLabel: HTMLElement;
+let guideMessage: HTMLElement;
+let guideError: HTMLElement;
+let guideSkipButton: HTMLButtonElement;
+let guideActionButton: HTMLButtonElement;
 
 function welcomePup(): void {
   if (welcomeGreetingShown) return;
@@ -393,6 +413,60 @@ function positionNotesPopups(): void {
   const anchor = optionsButton.getBoundingClientRect();
   if (!optionsMenu.hidden) positionPopup(optionsMenu, anchor);
   if (!notebookPanel.hidden) positionPopup(notebookPanel, anchor);
+  if (!firstSaveGuide.hidden) positionPopup(firstSaveGuide, anchor);
+}
+
+function renderFirstSaveGuide(): void {
+  if (guideStep === 0) {
+    firstSaveGuide.hidden = true;
+    return;
+  }
+  firstSaveGuide.hidden = false;
+  guideError.hidden = true;
+  guideActionButton.hidden = guideStep !== 2 && guideStep !== 3;
+  if (guideStep === 1) {
+    guideStepLabel.textContent = "Step 1 of 3";
+    guideMessage.textContent = "Select a sentence or passage on this page. The guide will continue when text is selected.";
+  } else if (guideStep === 2) {
+    guideStepLabel.textContent = "Step 2 of 3";
+    guideMessage.textContent = "Now save your selection with Ctrl+Shift+Y (Command+Shift+Y on Mac), or use the button below.";
+    guideActionButton.textContent = "Save this selection";
+  } else {
+    guideStepLabel.textContent = "Step 3 of 3";
+    guideMessage.textContent = "Your note is saved. Open the notebook to see it.";
+    guideActionButton.textContent = "Show my note";
+  }
+  positionNotesPopups();
+}
+
+function startFirstSaveGuide(): void {
+  if (!hasNoteSavingConsent) {
+    showConsentPrompt();
+    return;
+  }
+  guideSelectedText = "";
+  guideStep = 1;
+  const currentSelection = window.getSelection()?.toString().trim() ?? "";
+  if (currentSelection) {
+    guideSelectedText = currentSelection;
+    guideStep = 2;
+  }
+  optionsMenu.hidden = true;
+  notebookPanel.hidden = true;
+  renderFirstSaveGuide();
+}
+
+function finishFirstSaveGuide(): void {
+  guideStep = 0;
+  guideSelectedText = "";
+  renderFirstSaveGuide();
+  setLocalSettings({ [GUIDE_COMPLETED_STORAGE_KEY]: true }, () => undefined);
+}
+
+function maybeStartFirstSaveGuide(): void {
+  getLocalSettings(GUIDE_COMPLETED_STORAGE_KEY, (items, error) => {
+    if (error || items[GUIDE_COMPLETED_STORAGE_KEY] !== true) startFirstSaveGuide();
+  });
 }
 
 function renderNotes(notes: ResearchNote[]): void {
@@ -524,6 +598,7 @@ async function copyNoteText(text: string): Promise<boolean> {
 }
 
 function openNotes(): void {
+  if (guideStep === 3) finishFirstSaveGuide();
   optionsMenu.hidden = true;
   notebookPanel.hidden = false;
   setNotesStatus("");
@@ -546,13 +621,37 @@ function initNotesControls(): void {
   optionsButton.addEventListener("click", () => {
     notebookPanel.hidden = true;
     optionsMenu.hidden = !optionsMenu.hidden;
-    if (!optionsMenu.hidden) positionNotesPopups();
+    if (!optionsMenu.hidden) {
+      firstSaveGuide.hidden = true;
+      positionNotesPopups();
+    } else if (guideStep !== 0) {
+      renderFirstSaveGuide();
+    }
   });
   enableNotesButton.addEventListener("click", () => {
     optionsMenu.hidden = true;
     showConsentPrompt();
   });
   seeNotesButton.addEventListener("click", openNotes);
+  replayGuideButton.addEventListener("click", startFirstSaveGuide);
+  guideSkipButton.addEventListener("click", finishFirstSaveGuide);
+  guideActionButton.addEventListener("click", () => {
+    if (guideStep === 2) {
+      if (guideSelectedText) saveNoteText(guideSelectedText, () => undefined);
+      return;
+    }
+    if (guideStep === 3) openNotes();
+  });
+  document.addEventListener("selectionchange", () => {
+    if (guideStep !== 1 && guideStep !== 2) return;
+    const selectedText = window.getSelection()?.toString().trim() ?? "";
+    if (!selectedText) return;
+    guideSelectedText = selectedText;
+    if (guideStep === 1) {
+      guideStep = 2;
+      renderFirstSaveGuide();
+    }
+  });
   notesSearchInput.addEventListener("input", () => renderNotes(savedNotes));
   linkNotesFileButton.addEventListener("click", () => {
     const request = { type: "OPEN_NOTES_FILE_PAGE" as const };
@@ -571,6 +670,7 @@ function initNotesControls(): void {
     optionsMenu.hidden = true;
     notebookPanel.hidden = true;
     notesLoadSequence++;
+    if (guideStep !== 0) renderFirstSaveGuide();
   });
   window.addEventListener("resize", positionNotesPopups);
 
@@ -588,26 +688,39 @@ function initNotesControls(): void {
         return false;
       }
 
-      const note: ResearchNote = {
-        id: crypto.randomUUID(),
-        text: selectedText,
-        pageTitle: document.title || location.hostname,
-        url: location.href,
-        createdAt: Date.now(),
-      };
-      const request: StoreNoteMessage = { type: "STORE_NOTE", note };
-      sendExtensionMessage<NotesResponse>(request, (response, error) => {
-        if (error || !response?.ok) {
-          setNotesStatus(error ?? response?.error ?? "Couldn't save that note.");
-          sendResponse({ ok: false });
-          return;
-        }
-        celebrateSavedNote();
-        sendResponse({ ok: true });
-      });
+      saveNoteText(selectedText, (ok) => sendResponse({ ok }));
       return true;
     },
   );
+}
+
+function saveNoteText(text: string, done: (ok: boolean) => void): void {
+  const note: ResearchNote = {
+    id: crypto.randomUUID(),
+    text,
+    pageTitle: document.title || location.hostname,
+    url: location.href,
+    createdAt: Date.now(),
+  };
+  const request: StoreNoteMessage = { type: "STORE_NOTE", note };
+  sendExtensionMessage<NotesResponse>(request, (response, error) => {
+    if (error || !response?.ok) {
+      const message = error ?? response?.error ?? "Couldn't save that note.";
+      setNotesStatus(message);
+      if (guideStep === 2) {
+        guideError.textContent = message;
+        guideError.hidden = false;
+      }
+      done(false);
+      return;
+    }
+    celebrateSavedNote();
+    if (guideStep === 2) {
+      guideStep = 3;
+      renderFirstSaveGuide();
+    }
+    done(true);
+  });
 }
 
 function renderSoundToggle(): void {
@@ -760,6 +873,7 @@ function initConsentGate(): void {
         return;
       }
       enableNoteSaving();
+      maybeStartFirstSaveGuide();
     });
   });
 
@@ -807,6 +921,13 @@ function mount(): void {
   notesContent = container.querySelector("#sus-pup-notes-content") as HTMLElement;
   notesStatus = container.querySelector("#sus-pup-notes-status") as HTMLElement;
   notesSearchInput = container.querySelector("#sus-pup-notes-search") as HTMLInputElement;
+  replayGuideButton = container.querySelector("#sus-pup-replay-guide") as HTMLButtonElement;
+  firstSaveGuide = container.querySelector("#sus-pup-first-save-guide") as HTMLElement;
+  guideStepLabel = container.querySelector("#sus-pup-guide-step") as HTMLElement;
+  guideMessage = container.querySelector("#sus-pup-guide-message") as HTMLElement;
+  guideError = container.querySelector("#sus-pup-guide-error") as HTMLElement;
+  guideSkipButton = container.querySelector("#sus-pup-guide-skip") as HTMLButtonElement;
+  guideActionButton = container.querySelector("#sus-pup-guide-action") as HTMLButtonElement;
 
   initPupGreeting();
   initDrag();

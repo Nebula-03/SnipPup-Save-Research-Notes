@@ -94,8 +94,80 @@
   padding: 5px;
 }
 
+#sus-pup-first-save-guide {
+  width: min(310px, calc(100vw - 24px));
+  padding: 13px;
+}
+
+.sus-pup-guide-step {
+  margin: 0 0 5px;
+  color: #76542a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#sus-pup-guide-message {
+  margin: 0;
+  color: #342719;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#sus-pup-guide-error {
+  margin: 7px 0 0;
+  color: #9a3029;
+  font-size: 12px;
+}
+
+#sus-pup-guide-error[hidden] {
+  display: none !important;
+}
+
+.sus-pup-guide-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 11px;
+}
+
+#sus-pup-guide-skip,
+#sus-pup-guide-action,
+#sus-pup-replay-guide {
+  all: unset;
+  box-sizing: border-box;
+  font-family: "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+
+#sus-pup-guide-skip,
+#sus-pup-guide-action {
+  padding: 7px 9px;
+  border: 1px solid #cbb080;
+  border-radius: 7px;
+  color: #49351f;
+  background: #fff7e6;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#sus-pup-guide-action {
+  color: #fffdf8;
+  background: #7a542a;
+}
+
+#sus-pup-guide-skip:hover,
+#sus-pup-guide-skip:focus-visible,
+#sus-pup-guide-action:hover,
+#sus-pup-guide-action:focus-visible,
+#sus-pup-replay-guide:hover,
+#sus-pup-replay-guide:focus-visible {
+  outline: 2px solid #704c22;
+  outline-offset: 2px;
+}
+
 #sus-pup-see-notes,
 #sus-pup-enable-notes,
+#sus-pup-replay-guide,
 #sus-pup-toggle-sound,
 #sus-pup-close-notes {
   all: unset;
@@ -106,6 +178,7 @@
 
 #sus-pup-see-notes,
 #sus-pup-enable-notes,
+#sus-pup-replay-guide,
 #sus-pup-toggle-sound {
   display: block;
   width: 100%;
